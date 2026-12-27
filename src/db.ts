@@ -3,7 +3,7 @@ import {
   applyRecall, applySolve, localDate, MAX_RECALL, MAX_SOLVE, newConceptSchedule, newProblemSchedule, pickDrill, pickDue,
 } from './schedule'
 import type {
-  Cause, Concept, Draft, DrillLog, Mark, Notes, Photo, Problem, RecallLog, Session, SolveLog, StepKind,
+  Cause, Concept, Draft, DrillLog, Notes, Photo, Problem, RecallLog, Session, SolveLog, StepKind,
 } from './types'
 
 interface Schema extends DBSchema {
@@ -92,7 +92,9 @@ export async function getPhoto(id: string) {
 export const emptyDraft = (): Draft => ({
   submitted: false,
   recall: emptyNotes(),
+  score: null,
   drill: { given: '', goal: null, conceptId: '', firstStep: '' },
+  mark: null,
   correct: null, help: null, cause: null,
 })
 
@@ -151,7 +153,9 @@ function logBase(s: Session) {
 }
 
 // 기록, 복습 날짜, 세션 위치를 한 번에 저장한다. 중간에 꺼져도 반만 저장되지 않는다.
-export async function submitRecall(s: Session, score: number) {
+export async function submitRecall(s: Session) {
+  const { score } = s.draft
+  if (score === null) throw new Error('점수를 안 골랐어')
   const { itemId, base } = logBase(s)
   const next = nextItem(s)
   const tx = (await db()).transaction(['concepts', 'recalls', 'sessions'], 'readwrite')
@@ -164,7 +168,9 @@ export async function submitRecall(s: Session, score: number) {
   await tx.done
   return next
 }
-export async function submitDrill(s: Session, mark: Mark) {
+export async function submitDrill(s: Session) {
+  const { mark } = s.draft
+  if (mark === null) throw new Error('채점을 안 했어')
   const { itemId, base } = logBase(s)
   const next = nextItem(s)
   const tx = (await db()).transaction(['problems', 'drills', 'sessions'], 'readwrite')

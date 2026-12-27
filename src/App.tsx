@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { AddProblem } from './screens/AddProblem'
 import { Concepts } from './screens/Concepts'
+import { Home } from './screens/Home'
+import { SessionScreen } from './screens/SessionScreen'
 
 // 화면 주소는 #/add 처럼 쓴다. 뒤로 가기가 되고 서버 설정이 필요 없다.
 const readHash = () => window.location.hash.replace(/^#\/?/, '').split('/')
@@ -15,11 +17,14 @@ export function App() {
     return () => window.removeEventListener('hashchange', onChange)
   }, [])
 
+  // 세션 중에는 아래 탭을 숨긴다.
+  if (screen === 'session') return <SessionScreen />
+
   return (
     <>
-      {screen === 'add' ? <AddProblem conceptId={arg} />
+      {screen === 'add' ? <AddProblem key={arg} conceptId={arg} />
         : screen === 'concepts' ? <Concepts />
-        : <main><h1>오늘</h1></main>}
+        : <Home />}
       <nav>
         {TABS.map(([path, text]) => (
           <a key={path} href={`#/${path}`} aria-current={screen === path ? 'page' : undefined}>{text}</a>

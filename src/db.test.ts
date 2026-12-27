@@ -27,8 +27,8 @@ it('추가 → 세션 → 다음 날짜까지 이어진다', async () => {
   s = (await store.startSession())!
   expect(s.draft.recall.meaning).toBe('쓰던 글')
 
-  s = await store.submitRecall(s, 5)
-  s = await store.submitRecall(s, 1)
+  s = await store.submitRecall({ ...s, draft: { ...s.draft, score: 5 } })
+  s = await store.submitRecall({ ...s, draft: { ...s.draft, score: 1 } })
   expect(s.draft.recall.meaning).toBe('')
   await expect(store.submitSolve(s)).rejects.toThrow()
   s = await store.submitSolve({ ...s, draft: { ...s.draft, correct: false, help: 'alone', cause: 'A' } })

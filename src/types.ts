@@ -81,7 +81,9 @@ export type Draft = {
   /** 내 답을 냈는지. true가 되기 전에는 정답을 보여 주지 않는다. */
   submitted: boolean
   recall: Notes
+  score: number | null
   drill: DrillAnswer
+  mark: Mark | null
   correct: boolean | null
   help: Help | null
   cause: Cause | null

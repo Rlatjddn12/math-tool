@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from 'react'
+import { useEffect, useId, useState, cloneElement, type ReactElement } from 'react'
 import { getPhoto } from './db'
 import { problemRef } from './labels'
 import type { Concept, Problem } from './types'
@@ -27,12 +27,14 @@ export function Chips<T extends string>(props: {
   )
 }
 
-export function Field(props: { label: string; children: ReactNode }) {
+/** 라벨과 입력칸을 id로 잇는다. 감싸면 입력한 글까지 라벨로 읽힌다. */
+export function Field(props: { label: string; children: ReactElement<{ id?: string }> }) {
+  const id = useId()
   return (
-    <label className="field">
-      <span className="label">{props.label}</span>
-      {props.children}
-    </label>
+    <div className="field">
+      <label className="label" htmlFor={id}>{props.label}</label>
+      {cloneElement(props.children, { id })}
+    </div>
   )
 }
 
@@ -43,16 +45,14 @@ export function ConceptSelect(props: {
   onChange: (id: string) => void
   allowUnknown?: boolean
 }) {
-  const id = useId()
   return (
-    <div className="field">
-      <label className="label" htmlFor={id}>{props.label}</label>
-      <select id={id} value={props.value} onChange={(e) => props.onChange(e.target.value)}>
+    <Field label={props.label}>
+      <select value={props.value} onChange={(e) => props.onChange(e.target.value)}>
         <option value="" disabled>골라 줘</option>
         {props.concepts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         {props.allowUnknown && <option value="unknown">모르겠어</option>}
       </select>
-    </div>
+    </Field>
   )
 }
 
@@ -79,5 +79,15 @@ export function ProblemView({ problem }: { problem: Problem }) {
       <p className="ref">{problemRef(problem)}</p>
       {url && <img src={url} alt="문제 사진" />}
     </div>
+  )
+}
+
+export function Compare(props: { label: string; mine: string; saved: string; savedLabel: string }) {
+  return (
+    <dl className="compare">
+      <dt>{props.label}: 내가 쓴 것</dt>
+      <dd>{props.mine || '안 씀'}</dd>
+      {props.saved && <><dt>{props.label}: {props.savedLabel}</dt><dd className="saved">{props.saved}</dd></>}
+    </dl>
   )
 }

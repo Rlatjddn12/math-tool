@@ -8,3 +8,6 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+// 브라우저가 저장 공간을 마음대로 비우지 않게 부탁한다.
+void navigator.storage?.persist?.().catch(() => {})
