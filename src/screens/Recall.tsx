@@ -1,3 +1,4 @@
+// 1단계 떠올리기
 import { NOTE_FIELDS } from '../labels'
 import type { Concept, Draft } from '../types'
 import { Chips, Compare, Field } from '../ui'

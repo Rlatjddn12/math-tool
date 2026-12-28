@@ -1,3 +1,4 @@
+// 4단계 마무리
 import { useEffect, useState } from 'react'
 import { changeCause, listConcepts, listProblems, sessionLogs } from '../db'
 import { CAUSES, dateLabel, problemRef } from '../labels'

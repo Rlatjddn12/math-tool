@@ -1,3 +1,4 @@
+// 2단계 첫 단계 고르기
 import { GOALS, MARKS } from '../labels'
 import type { Concept, Draft, DrillAnswer, Problem } from '../types'
 import { Chips, Compare, ConceptSelect, Field, ProblemView } from '../ui'

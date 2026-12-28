@@ -1,3 +1,4 @@
+// 세션 화면: 네 단계를 차례로 보여 주고 쓰는 대로 저장한다
 import { useEffect, useRef, useState } from 'react'
 import {
   finishSession, listConcepts, listProblems, nextStep, openSession, saveSession, submitDrill, submitRecall, submitSolve,

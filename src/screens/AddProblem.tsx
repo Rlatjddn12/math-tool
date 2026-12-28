@@ -1,3 +1,4 @@
+// 문제 추가 화면: 첫 단계 연습에 쓸 책 문제를 넣는다
 import { useEffect, useState } from 'react'
 import { addProblem, listConcepts, listProblems, saveFirstStep } from '../db'
 import { CAUSES, problemRef } from '../labels'

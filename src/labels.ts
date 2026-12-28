@@ -1,4 +1,5 @@
-import type { Cause, Goal, Help, LocalDate, Mark, Notes, Problem } from './types'
+// 화면에 쓰는 글자와 날짜 표시
+import type { Cause, Goal, Help, LocalDate, Mark, Notes, Problem, WrongType } from './types'
 
 export const CAUSES: [Cause, string][] = [
   ['M', '기억 안 남'],
@@ -8,6 +9,7 @@ export const CAUSES: [Cause, string][] = [
   ['K', '계산 실수'],
   ['T', '시간 부족, 집중 흐트러짐'],
 ]
+export const WRONG_TYPES: [WrongType, string][] = [['C', 'C 개념'], ['M', 'M 실수'], ['T', 'T 시간']]
 export const GOALS: [Goal, string][] = [
   ['length', '길이'], ['square', '길이의 제곱'], ['sum', '합'], ['area', '넓이'], ['ratio', '비'], ['other', '기타'],
 ]

@@ -1,3 +1,4 @@
+// 여러 화면이 같이 쓰는 부품 (버튼 묶음, 입력칸, 문제 사진)
 import { useEffect, useId, useState, cloneElement, type ReactElement } from 'react'
 import { getPhoto } from './db'
 import { problemRef } from './labels'
@@ -56,14 +57,13 @@ export function ConceptSelect(props: {
   )
 }
 
-/** 사진과 책 위치만 보여 준다. 개념 이름은 힌트가 되니까 안 보여 준다. */
-export function ProblemView({ problem }: { problem: Problem }) {
+/** 저장된 사진 */
+export function SavedPhoto({ id }: { id: string }) {
   const [url, setUrl] = useState<string | null>(null)
   useEffect(() => {
-    if (!problem.hasPhoto) return
     let alive = true
     let made: string | null = null
-    void getPhoto(problem.id).then((p) => {
+    void getPhoto(id).then((p) => {
       if (!p || !alive) return
       made = URL.createObjectURL(new Blob([p.data], { type: p.type }))
       setUrl(made)
@@ -73,11 +73,16 @@ export function ProblemView({ problem }: { problem: Problem }) {
       setUrl(null)
       if (made) URL.revokeObjectURL(made)
     }
-  }, [problem.id, problem.hasPhoto])
+  }, [id])
+  return url && <img src={url} alt="문제 사진" />
+}
+
+/** 사진과 책 위치만 보여 준다. 개념 이름은 힌트가 되니까 안 보여 준다. */
+export function ProblemView({ problem }: { problem: Problem }) {
   return (
     <div className="problem">
       <p className="ref">{problemRef(problem)}</p>
-      {url && <img src={url} alt="문제 사진" />}
+      {problem.hasPhoto && <SavedPhoto id={problem.id} />}
     </div>
   )
 }

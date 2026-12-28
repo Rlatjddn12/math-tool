@@ -1,3 +1,4 @@
+// 개념 화면: 개념 정리를 직접 채운다
 import { useEffect, useState } from 'react'
 import { addConcept, listConcepts, saveNotes } from '../db'
 import { NOTE_FIELDS } from '../labels'

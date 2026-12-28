@@ -1,3 +1,4 @@
+// 다음 복습 날짜와 오늘 할 것을 정하는 규칙
 import type { Cause, Concept, Help, LocalDate, Problem, Schedule } from './types'
 
 export const INTERVALS = [1, 3, 7, 14, 30] as const

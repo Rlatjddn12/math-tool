@@ -1,3 +1,4 @@
+// 앱이 처음 시작되는 파일
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'

@@ -1,3 +1,4 @@
+// 오늘 화면: 세션을 시작하거나 이어서 한다
 import { useEffect, useState } from 'react'
 import { finishedToday, listProblems, openSession, planToday, startSession } from '../db'
 

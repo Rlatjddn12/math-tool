@@ -1,9 +1,10 @@
+// 기기 안의 저장소(IndexedDB)에 넣고 꺼내는 일을 모두 맡는 파일
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
 import {
   applyRecall, applySolve, localDate, MAX_RECALL, MAX_SOLVE, newConceptSchedule, newProblemSchedule, pickDrill, pickDue,
 } from './schedule'
 import type {
-  Cause, Concept, Draft, DrillLog, Notes, Photo, Problem, RecallLog, Session, SolveLog, StepKind,
+  Cause, Concept, Draft, DrillLog, Notes, Photo, Problem, RecallLog, Session, SolveLog, StepKind, Wrong,
 } from './types'
 
 interface Schema extends DBSchema {
@@ -14,6 +15,7 @@ interface Schema extends DBSchema {
   drills: { key: string; value: DrillLog }
   solves: { key: string; value: SolveLog }
   sessions: { key: string; value: Session }
+  wrongs: { key: string; value: Wrong }
 }
 
 const SEED = [
@@ -33,14 +35,19 @@ function makeConcept(name: string, createdAt: number): Concept {
 
 let opened: Promise<IDBPDatabase<Schema>> | null = null
 export function db() {
-  opened ??= openDB<Schema>('math-tool', 1, {
-    upgrade(d) {
+  opened ??= openDB<Schema>('math-tool', 2, {
+    upgrade(d, oldVersion) {
+      // 버전 2: 문제지 오답이 새로 생겼다. 예전 기록은 건드리지 않는다.
+      d.createObjectStore('wrongs', { keyPath: 'id' })
+      if (oldVersion >= 1) return
       for (const name of ['problems', 'photos', 'recalls', 'drills', 'solves', 'sessions'] as const) {
         d.createObjectStore(name, { keyPath: 'id' })
       }
       const concepts = d.createObjectStore('concepts', { keyPath: 'id' })
       SEED.forEach((name, i) => void concepts.add(makeConcept(name, i)))
     },
+    // 다른 탭이 새 버전으로 바꾸려고 하면 비켜 준다.
+    blocking(_current, _next, event) { (event.target as IDBDatabase).close(); opened = null },
     // iOS가 뒤에서 연결을 끊으면 다음에 다시 연다.
     terminated() { opened = null },
   })
@@ -218,4 +225,31 @@ export async function changeCause(logId: string, cause: Cause) {
 export async function finishSession(s: Session) {
   if (s.records === 0) await (await db()).delete('sessions', s.id)
   else await saveSession({ ...s, finishedAt: Date.now() })
+}
+
+// ── 문제지 오답 ──
+export async function listWrongs() {
+  return (await (await db()).getAll('wrongs')).sort((a, b) => a.createdAt - b.createdAt)
+}
+export type NewWrong = Pick<Wrong, 'sheet' | 'number' | 'type' | 'reason' | 'unit'>
+export async function addWrong(input: NewWrong, photo: Omit<Photo, 'id'> | null) {
+  const wrong: Wrong = {
+    id: newId(), sheet: input.sheet.trim(), number: input.number.trim(), type: input.type,
+    reason: input.type === 'M' ? input.reason.trim() : '', unit: input.unit.trim(), hasPhoto: photo !== null,
+    circledOn: null, missedAgain: 0, createdOn: localDate(), createdAt: Date.now(),
+  }
+  const tx = (await db()).transaction(['wrongs', 'photos'], 'readwrite')
+  void tx.objectStore('wrongs').add(wrong)
+  if (photo) void tx.objectStore('photos').add({ ...photo, id: wrong.id })
+  await tx.done
+  return wrong
+}
+export async function saveWrong(wrong: Wrong) {
+  await (await db()).put('wrongs', wrong)
+}
+export async function deleteWrong(id: string) {
+  const tx = (await db()).transaction(['wrongs', 'photos'], 'readwrite')
+  void tx.objectStore('wrongs').delete(id)
+  void tx.objectStore('photos').delete(id)
+  await tx.done
 }

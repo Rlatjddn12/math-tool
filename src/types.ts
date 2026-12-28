@@ -1,3 +1,5 @@
+// 저장하는 데이터의 모양을 모아 둔 파일
+
 /** 'YYYY-MM-DD', 기기의 현지 날짜 */
 export type LocalDate = string
 
@@ -100,4 +102,24 @@ export type Session = {
   draft: Draft
   /** 이 세션에서 남긴 기록 수 */
   records: number
+}
+
+/** 문제지에 쓰는 기호. C 개념 모름, M 실수, T 시간 부족 */
+export type WrongType = 'C' | 'M' | 'T'
+/** 학원 문제지 오답 하나 */
+export type Wrong = {
+  id: string
+  sheet: string
+  number: string
+  type: WrongType
+  /** M일 때만 쓰는 이유 */
+  reason: string
+  unit: string
+  hasPhoto: boolean
+  /** 다시 풀어서 맞은 날. null이면 아직 동그라미를 안 쳤다. */
+  circledOn: LocalDate | null
+  /** "또 틀림"을 누른 횟수 */
+  missedAgain: number
+  createdOn: LocalDate
+  createdAt: number
 }
