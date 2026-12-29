@@ -1,5 +1,13 @@
 # math-tool
 
+> **중학생 수학 공부 앱. 개념 떠올리기 → 첫 단계 고르기 → 풀기, 틀린 문제는 며칠 뒤 다시 풀도록 복습 날짜를 잡아 준다 (오답 노트·사진 첨부).**
+
+- **만든 때:** 2026년 12월 27일 ~ 28일
+- **스택:** React 19, TypeScript, Vite, IndexedDB(idb), Vitest · GitHub Pages 배포
+- **실행:** `npm install` → `npm run dev` (Node 22+). 배포: https://rlatjddn12.github.io/math-tool/
+
+---
+
 중학생 수학 공부 앱. 주소: https://rlatjddn12.github.io/math-tool/
 
 ## 실행
